@@ -1,0 +1,40 @@
+services:
+  web:
+    image: php:8.2-apache
+    container_name: web-server
+    ports:
+      - "8080:80"
+    volumes:
+      - ./html:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - backend-net
+    # ↓ここを追加しました。Webコンテナ内でも .env の値を使えるようにします
+    environment:
+      MARIADB_DATABASE: ${MYSQL_DATABASE}
+      MARIADB_USER: ${MYSQL_USER}
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD}
+    command: >
+      sh -c "docker-php-ext-install pdo_mysql && apache2-foreground"
+
+  db:
+    image: mariadb:10.11
+    container_name: db-server
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MYSQL_DATABASE}
+      MARIADB_USER: ${MYSQL_USER}
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD}
+    networks:
+      - backend-net
+    volumes:
+      - db-data:/var/lib/mysql
+
+networks:
+  backend-net:
+    driver: bridge
+
+volumes:
+  db-data:
