@@ -1,4 +1,4 @@
-# 最終課題：Docker Compose による Web＋DB サーバ構築手順書
+# Docker Compose による Web＋DB サーバ構築手順書
 
 ---
 
